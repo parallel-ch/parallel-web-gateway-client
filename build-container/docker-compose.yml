@@ -1,5 +1,3 @@
-version: '2.0'
-
 services:
     pi_webgw_build:
         container_name: pi_webgw_build

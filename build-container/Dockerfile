@@ -1,2 +1,2 @@
-from maven:3-openjdk-11
+FROM maven:3-openjdk-11
 RUN apt-get update && apt-get install -y unzip
