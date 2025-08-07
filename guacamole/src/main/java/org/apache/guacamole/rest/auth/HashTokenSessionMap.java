@@ -78,18 +78,20 @@ public class HashTokenSessionMap implements TokenSessionMap {
 
         // Read session timeout from guacamole.properties
         try {
-            sessionTimeoutValue = environment.getProperty(API_SESSION_TIMEOUT, 60);
+            sessionTimeoutValue = environment.getProperty(API_SESSION_TIMEOUT, -1);
         }
         catch (GuacamoleException e) {
             logger.error("Unable to read guacamole.properties: {}", e.getMessage());
             logger.debug("Error while reading session timeout value.", e);
             sessionTimeoutValue = 60;
         }
-        
-        // Check for expired sessions every minute
-        logger.info("Sessions will expire after {} minutes of inactivity.", sessionTimeoutValue);
-        executor.scheduleAtFixedRate(new SessionEvictionTask(sessionTimeoutValue * 60000l), 1, 1, TimeUnit.MINUTES);
-        
+        if(sessionTimeoutValue > 0){
+            // Check for expired sessions every minute
+            logger.info("Sessions will expire after {} minutes of inactivity.", sessionTimeoutValue);
+            executor.scheduleAtFixedRate(new SessionEvictionTask(sessionTimeoutValue * 60000l), 1, 1, TimeUnit.MINUTES);
+        } else {
+            logger.info("Sessions will not expire due to inactivity.", sessionTimeoutValue);
+        }
     }
 
     /**

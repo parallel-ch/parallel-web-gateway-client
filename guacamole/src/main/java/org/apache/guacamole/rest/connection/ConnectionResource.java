@@ -142,6 +142,43 @@ public class ConnectionResource extends DirectoryObjectResource<Connection, APIC
     }
 
     /**
+     * Gibt die konfigurierten Timeoutwerte für die aktive Verbindung zurück
+     *
+     * @return
+     *     TimeoutInfo Objekt mit Timoutwerten
+     *
+     * @throws GuacamoleException
+     *     Wenn Timeoutwerte nicht geladen werden können
+     */
+    @GET
+    @Path("timeout")
+    public TimeoutInfo getConnectionTimeoutInfo() throws GuacamoleException {
+        int receiveTimeout = 15000;
+        int unstableThreshold = 1500;
+
+        Connection connection = getInternalObject();
+        Map<String, String> parameters = connection.getConfiguration().getParameters();
+        if(parameters.containsKey("receive-timeout")) {
+            try {
+                receiveTimeout = Integer.parseInt(parameters.get("receive-timeout"));
+            } catch(Exception ex) {
+                throw new GuacamoleException("receive-timeout is not an integer.");
+            }
+        }
+
+        if(parameters.containsKey("unstable-threshold")) {
+            try {
+                unstableThreshold = Integer.parseInt(parameters.get("unstable-threshold"));
+            } catch(Exception ex) {
+                throw new GuacamoleException("unstable-threshold is not an integer.");
+            }
+        }
+
+        return new TimeoutInfo(receiveTimeout, unstableThreshold);
+    }
+
+
+    /**
      * Retrieves the usage history of a single connection.
      * 
      * @return

@@ -368,17 +368,23 @@ angular.module('client').factory('ManagedClient', ['$rootScope', '$injector',
     ManagedClient.getInstance = function getInstance(id) {
 
         var tunnel;
+        var webSocketTunnel;
+        var httpTunnel;
 
         // If WebSocket available, try to use it.
-        if ($window.WebSocket)
+        if ($window.WebSocket) {
+            webSocketTunnel = new Guacamole.WebSocketTunnel('websocket-tunnel');
+            httpTunnel = new Guacamole.HTTPTunnel('tunnel');
             tunnel = new Guacamole.ChainedTunnel(
-                new Guacamole.WebSocketTunnel('websocket-tunnel'),
-                new Guacamole.HTTPTunnel('tunnel')
+                webSocketTunnel,
+                httpTunnel
             );
+        }
         
         // If no WebSocket, then use HTTP.
-        else
+        else {
             tunnel = new Guacamole.HTTPTunnel('tunnel');
+        }
 
         // Get new client instance
         var client = new Guacamole.Client(tunnel);
@@ -690,6 +696,22 @@ angular.module('client').factory('ManagedClient', ['$rootScope', '$injector',
 
         // If using a connection, pull connection name and protocol information
         if (clientIdentifier.type === ClientIdentifier.Types.CONNECTION) {
+            connectionService.getConnectionTimeoutInfo(clientIdentifier.dataSource, clientIdentifier.id)
+            .then(function connectionTimeoutInfoRetrieved(connectionTimeoutInfo) {
+                if (tunnel){
+                    tunnel.setReceiveTimeout(connectionTimeoutInfo.receiveTimeout);
+                    tunnel.setUnstableThreshold(connectionTimeoutInfo.unstableThreshold);
+                }
+                if (webSocketTunnel){
+                    webSocketTunnel.setReceiveTimeout(connectionTimeoutInfo.receiveTimeout);
+                    webSocketTunnel.setUnstableThreshold(connectionTimeoutInfo.unstableThreshold);
+                }
+                if (httpTunnel){
+                    httpTunnel.setReceiveTimeout(connectionTimeoutInfo.receiveTimeout);
+                    httpTunnel.setUnstableThreshold(connectionTimeoutInfo.unstableThreshold);
+                }
+             }, requestService.WARN);
+
             connectionService.getConnection(clientIdentifier.dataSource, clientIdentifier.id)
             .then(function connectionRetrieved(connection) {
                 managedClient.name = managedClient.title = connection.name;

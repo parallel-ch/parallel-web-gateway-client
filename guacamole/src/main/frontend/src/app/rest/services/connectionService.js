@@ -100,6 +100,16 @@ angular.module('rest').factory('connectionService', ['$injector',
  
     };
 
+    service.getConnectionTimeoutInfo = function getConnectionTimeoutInfo(dataSource, id) {
+
+        // Retrieve connection timeout info
+        return authenticationService.request({
+            cache   : cacheService.connections,
+            method  : 'GET',
+            url     : 'api/session/data/' + encodeURIComponent(dataSource) + '/connections/' + encodeURIComponent(id) + '/timeout'
+        });
+    };
+
     /**
      * Makes a request to the REST API to save a connection, returning a
      * promise that can be used for processing the results of the call. If the

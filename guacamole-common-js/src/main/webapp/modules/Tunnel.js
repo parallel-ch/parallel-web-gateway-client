@@ -99,6 +99,16 @@ Guacamole.Tunnel = function() {
             || this.state === Guacamole.Tunnel.State.UNSTABLE;
     };
 
+    this.setReceiveTimeout = function setReceiveTimeout(receiveTimeout) {
+        this.receiveTimeout = receiveTimeout;
+    }
+
+    this.setUnstableThreshold = function setUnstableThreshold(unstableThreshold) {
+        this.unstableThreshold = unstableThreshold;
+    }
+
+    this.onResetTimers = null;
+
     /**
      * The current state of this tunnel.
      * 
@@ -366,6 +376,10 @@ Guacamole.HTTPTunnel = function(tunnelURL, crossDomain, extraTunnelHeaders) {
      * @private
      */
     var resetTimers = function resetTimers() {
+
+        if(tunnel.onResetTimers){
+            tunnel.onResetTimers(tunnel.receiveTimeout, tunnel.unstableThreshold);
+        }
 
         // Get rid of old timeouts (if any)
         window.clearTimeout(receive_timeout);
@@ -883,6 +897,10 @@ Guacamole.WebSocketTunnel = function(tunnelURL) {
      */
     var resetTimers = function resetTimers() {
 
+        if(tunnel.onResetTimers){
+            tunnel.onResetTimers(tunnel.receiveTimeout, tunnel.unstableThreshold);
+        }
+
         // Get rid of old timeouts (if any)
         window.clearTimeout(receive_timeout);
         window.clearTimeout(unstableTimeout);
@@ -1094,6 +1112,10 @@ Guacamole.ChainedTunnel = function(tunnelChain) {
         chained_tunnel.disconnect  = tunnel.disconnect;
         chained_tunnel.sendMessage = tunnel.sendMessage;
 
+        tunnel.receiveTimeout = chained_tunnel.receiveTimeout;
+        tunnel.unstableThreshold = chained_tunnel.unstableThreshold;
+
+        tunnel.onResetTimers = chained_tunnel.onResetTimers;
         /**
          * Fails the currently-attached tunnel, attaching a new tunnel if
          * possible.
